@@ -873,8 +873,10 @@ const IDEAS=[
   why:"An easy day trip to the 13 m Great Buddha you can step inside, then a seaside island with caves, tide pools and the old Enoden train along the beach.",tip:"Go on a weekday to skip crowds"}
 ];
 
-const cfg={pace:"bal",hotel:"okura",nagoya:false,sg:1,dhotel:"none",dnights:2,pa:"must",season:"june",nstay:"resort",depart:"2027-06-12",route:"jp",ideas:new Set()};
-try{const s=JSON.parse(localStorage.getItem("jte-cfg")||"null");if(s){Object.assign(cfg,s);if(!s.nstay)cfg.nstay=s.nagoya?"nagoya":"resort";if(!s.depart){cfg.depart="2027-06-12";cfg.season="june";}cfg.ideas=new Set(s.ideas||[]);}}catch(e){}
+const cfg={pace:"bal",hotel:"okura",nagoya:false,sg:1,dhotel:"none",dnights:2,pa:"must",season:"june",nstay:"resort",depart:"2027-06-19",route:"jp",ideas:new Set(["kyoto","osaka"]),dv:2};
+try{const s=JSON.parse(localStorage.getItem("jte-cfg")||"null");if(s){Object.assign(cfg,s);if(!s.nstay)cfg.nstay=s.nagoya?"nagoya":"resort";if(!s.depart){cfg.depart="2027-06-19";cfg.season="june";}cfg.ideas=new Set(s.ideas||[]);
+  // plans saved before the June 19 + Kyoto/Osaka defaults: move them over once, keeping any date or Kansai stops someone picked
+  if(!s.dv){if(s.depart==="2027-06-12")cfg.depart="2027-06-19";if(!["usj","kyoto","nintendoM","nara","osaka"].some(k=>cfg.ideas.has(k))){cfg.ideas.add("kyoto");cfg.ideas.add("osaka");}cfg.dv=2;}}}catch(e){}
 try{const v=new URLSearchParams(location.search).get("v");if(v){const o=JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g,"+").replace(/_/g,"/")))));Object.assign(cfg,o);cfg.ideas=new Set(o.ideas||[]);}}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem("jte-cfg",JSON.stringify({...cfg,ideas:[...cfg.ideas]}));}catch(e){}};
 const REST={
@@ -1695,7 +1697,7 @@ function timelineHTML(d,i){
    ${g.length?`<div class="gaps"><b>⚠️ Logistics to sort out</b><ul>${g.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
    <button type="button" class="poke" data-ask="Poke holes in Day ${i} (${esc(d.t)}). Walk through the timing hour by hour from breakfast to bedtime, where our bags are, meals, kid energy, bookings and anything we've missed. Suggest fixes.">🔍 Poke holes in this day</button>`;
 }
-const START27={june:"2027-06-14",summer:"2027-07-24",xmas:"2027-12-18",newyear:"2027-12-26",thanks:"2027-11-20",spring:"2027-03-27"};
+const START27={june:"2027-06-19",summer:"2027-07-24",xmas:"2027-12-18",newyear:"2027-12-26",thanks:"2027-11-20",spring:"2027-03-27"};
 function prepItems(){
   const ks=new Set(DAYS.flatMap(d=>d.legs.flatMap(l=>[l[0],l[1]])));const L=[];
   const add=(daysBefore,txt,on=true)=>{if(on)L.push([daysBefore,txt]);};
