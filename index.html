@@ -370,15 +370,15 @@ h4.tagh{font:400 1rem var(--display);margin:16px 0 6px}
   </div>
   <div class="panel">
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="t-days" data-tab="days" aria-selected="true">🗾 Days</button>
+      <button type="button" role="tab" id="t-summary" data-tab="summary" aria-selected="true">📝 Summary</button>
+      <button type="button" role="tab" id="t-days" data-tab="days" aria-selected="false">🗾 Days</button>
       <button type="button" role="tab" id="t-plan" data-tab="plan" aria-selected="false">💴 Plan</button>
       <button type="button" role="tab" id="t-when" data-tab="when" aria-selected="false">📅 When</button>
       <button type="button" role="tab" id="t-disney" data-tab="disney" aria-selected="false">🏰 Disney</button>
       <button type="button" role="tab" id="t-ideas" data-tab="ideas" aria-selected="false">✨ Ideas</button>
       <button type="button" role="tab" id="t-prep" data-tab="prep" aria-selected="false">✅ Prep</button>
-      <button type="button" role="tab" id="t-summary" data-tab="summary" aria-selected="false">📝 Summary</button>
     </div>
-    <div id="v-days" class="view">
+    <div id="v-days" class="view" hidden>
     <div class="nav">
       <button class="btn" id="prev" type="button" aria-label="Previous day">‹</button>
       <div class="dots" id="dots"></div>
@@ -391,7 +391,7 @@ h4.tagh{font:400 1rem var(--display);margin:16px 0 6px}
     <div id="v-when" class="view card" hidden><div id="when"></div></div>
     <div id="v-disney" class="view card" hidden><div id="disney"></div></div>
     <div id="v-prep" class="view card" hidden><div id="prep"></div></div>
-    <div id="v-summary" class="view card" hidden><div id="summary"></div></div>
+    <div id="v-summary" class="view card"><div id="summary"></div></div>
     <div id="v-ideas" class="view" hidden><p class="lead">Ideas you might not have on the list yet. Add one and it lands in the right day, with the map, day count and cost updating.</p><div id="ideas" class="ideas"></div></div>
   </div>
 </div>
@@ -1771,9 +1771,10 @@ function summaryText(){
   lines.push(`${PACES[cfg.pace].name} pace, ${DAYS.length-2} days on the ground. Leave LA ${nice(cfg.depart,1)}; back in LA ${nice(pto.ret,1)}; back to work ${nice(pto.back,1)} (${pto.n} work days off). ${S.name}. Estimated cost ${fmt(c.lo)}–${fmt(c.hi)}.`);
   lines.push(`Stays: ${HOTELS[cfg.hotel].name} in Tokyo; ${DHOTELS[cfg.dhotel].name.replace("No Disney hotel","the Tokyo hotel")} for Disney; ${{resort:"Hotel Nagashima",nagoya:"Nagoya",trip:"day trip back to Tokyo"}[cfg.nstay||"resort"]} for the Nagashima night.`);
   lines.push("");
-  Object.entries(TAGS).forEach(([k,lab])=>{const xs=items.filter(x=>x.cat===k);if(!xs.length)return;lines.push(lab.replace(/^\S+ /,"").toUpperCase());xs.forEach(x=>lines.push("- "+x.tx));lines.push("");});
   lines.push("DAY BY DAY");
   DAYS.slice(1,-1).forEach((d,i)=>lines.push(`Day ${i+1}, ${nice(dayDate(i+1))}: ${d.t} (tonight: ${tonightName(d)})`));
+  lines.push("");
+  Object.entries(TAGS).forEach(([k,lab])=>{const xs=items.filter(x=>x.cat===k);if(!xs.length)return;lines.push(lab.replace(/^\S+ /,"").toUpperCase());xs.forEach(x=>lines.push("- "+x.tx));lines.push("");});
   const g=DAYS.flatMap((d,i)=>gaps(d,i).filter(x=>!/tickets|lottery|Book|bookings|Buy/.test(x)).slice(0,1).map(x=>`Day ${i}: ${x}`));
   if(g.length){lines.push("");lines.push("OPEN QUESTIONS");g.slice(0,8).forEach(x=>lines.push("- "+x));}
   return lines.join("\n");
@@ -1783,11 +1784,11 @@ function renderSummary(){
   const vs=["jp","sg"].map(r=>[r,versionStats(r)]);
   const g=DAYS.flatMap((d,i)=>gaps(d,i).filter(x=>!/tickets|lottery|Book|bookings|Buy/.test(x)).slice(0,1).map(x=>[i,x])).slice(0,8);
   $("summary").innerHTML=`<p class="eyebrow">Written summary</p><h3>${esc(R.name)}: ${esc(PACES[cfg.pace].name.toLowerCase())} pace</h3>
+   <h4 class="tagh">🗓️ Day by day</h4><ol class="book">${DAYS.slice(1,-1).map((d,i)=>`<li><time>${nice(dayDate(i+1))}<br><small>Day ${i+1}</small></time><span><button type="button" class="link" data-day="${i+1}">${esc(d.t)}</button><br><small>Tonight: ${esc(tonightName(d))}</small></span></li>`).join("")}</ol>
    <p>Leave LA <b>${nice(cfg.depart,1)}</b> (${esc(R.out)}), and you're back in LA <b>${nice(pto.ret,1)}</b> (${esc(R.home)}). That's ${DAYS.length-2} days on the ground, ${pto.n} work days off including recovery, and back to work ${nice(pto.back)}. ${esc(S.name)} weather and crowds. Estimated cost <b>${fmt(c.lo)}–${fmt(c.hi)}</b>.</p>
    <p>Stays: ${esc(HOTELS[cfg.hotel].name)} in Tokyo, ${esc(DHOTELS[cfg.dhotel].name.replace("No Disney hotel","the Tokyo hotel"))} for Disney, and ${{resort:"Hotel Nagashima",nagoya:"a Nagoya hotel",trip:"a day trip back to Tokyo"}[cfg.nstay||"resort"]} for the coaster night.</p>
    <div class="sumbtns"><button type="button" class="poke" data-copysum="1">📋 Copy summary</button>${PHOTOS_ON?`<button type="button" class="poke" data-sharelink="1">🔗 Copy link to this version</button>`:""}<button type="button" class="link" data-edittags="1">${edit?"Done editing":"✏️ Change what's required or optional"}</button></div>
    ${Object.entries(TAGS).map(([k,lab])=>{const xs=items.filter(x=>x.cat===k);return`<h4 class="tagh">${lab}</h4>${xs.length?`<ul class="sumlist">${xs.map(x=>`<li><span>${esc(x.tx)}</span>${edit?`<select data-tag="${x.id}" aria-label="Category for ${esc(x.tx)}">${Object.entries(TAGS).map(([kk,ll])=>`<option value="${kk}"${kk===x.cat?" selected":""}>${ll.replace(/^\S+ /,"")}</option>`).join("")}</select>`:""}</li>`).join("")}</ul>`:`<p class="note">Nothing here yet.</p>`}`;}).join("")}
-   <h4 class="tagh">🗓️ Day by day</h4><ol class="book">${DAYS.slice(1,-1).map((d,i)=>`<li><time>${nice(dayDate(i+1)).replace(/,.*/,"")}<br><small>Day ${i+1}</small></time><span><button type="button" class="link" data-day="${i+1}">${esc(d.t)}</button><br><small>Tonight: ${esc(tonightName(d))}</small></span></li>`).join("")}</ol>
    ${g.length?`<h4 class="tagh">❓ Open questions</h4><ul class="wl">${g.map(([i,x])=>`<li><b>Day ${i}:</b> ${esc(x)}</li>`).join("")}</ul>`:""}
    <h4 class="tagh">⚖️ Japan first vs. Singapore first</h4>
    <div class="tblwrap"><table class="side"><tr><th></th>${vs.map(([r])=>`<th class="${r===(cfg.route||"jp")?"me":""}">${esc(ROUTES[r].name)}</th>`).join("")}</tr>
